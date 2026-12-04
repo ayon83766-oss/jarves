@@ -12,6 +12,14 @@
         android:textSize="20sp"
         android:textStyle="bold" />
 
+    <ImageView
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        android:src="@drawable/jarves_character"
+        android:contentDescription="জার্ভিস" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/chatRecycler"
         android:layout_width="match_parent"
