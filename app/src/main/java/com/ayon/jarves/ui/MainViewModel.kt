@@ -4,9 +4,13 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
 import com.ayon.jarves.ai.AiProviderRegistry
 import com.ayon.jarves.ai.AssistantAction
 import com.ayon.jarves.ai.AssistantContext
+import com.ayon.jarves.ai.AssistantResponse
+import com.ayon.jarves.ai.GeminiProvider
+import com.ayon.jarves.ai.LocalRuleBasedProvider
 import com.ayon.jarves.device.DeviceActions
 import com.ayon.jarves.memory.MemoryStore
 import com.ayon.jarves.memory.SharedPrefsMemoryStore
@@ -15,7 +19,11 @@ import com.ayon.jarves.notes.SharedPrefsNoteStore
 import com.ayon.jarves.reminders.ReminderScheduler
 import com.ayon.jarves.reminders.ReminderStore
 import com.ayon.jarves.reminders.SharedPrefsReminderStore
+import com.ayon.jarves.settings.JarvesSettings
 import java.time.LocalDateTime
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class ChatMessage(val text: String, val isUser: Boolean, val isError: Boolean = false)
 
@@ -32,6 +40,31 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val reminderStore: ReminderStore = SharedPrefsReminderStore(application)
     val deviceActions = DeviceActions(application)
     private val scheduler = ReminderScheduler(application)
+
+    /** v2.0.0 — user settings (name, language, TTS, Gemini key, ...). */
+    val settings = JarvesSettings(application)
+
+    /** v2.0.0 — Gemini provider, or null when no API key is set. */
+    private var geminiProvider: GeminiProvider? = null
+
+    init {
+        refreshGeminiProvider()
+    }
+
+    /**
+     * Re-read the Gemini key from Settings (call from MainActivity.onResume
+     * so a key saved in Settings takes effect without restarting the app).
+     */
+    fun refreshGeminiProvider() {
+        val key = settings.geminiApiKey
+        geminiProvider = if (key.isBlank()) {
+            null
+        } else {
+            GeminiProvider(key).also { AiProviderRegistry.register(it) }
+        }
+    }
+
+    fun isGeminiConfigured(): Boolean = geminiProvider != null
 
     private val _messages = MutableLiveData<List<ChatMessage>>(
         listOf(ChatMessage(greetingMessage(), isUser = false))
@@ -114,7 +147,44 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             isFlashlightOn = deviceActions.isFlashlightOn(),
             now = LocalDateTime.now()
         )
-        val response = AiProviderRegistry.active().respond(input, context)
+
+        // --- v2.0.0: AI tools go to Gemini (background thread — network
+        //     is never allowed on the main thread). With no key, the
+        //     offline provider answers in Bangla how to add one. ---
+        val gemini = geminiProvider
+        val isAiTask = cmd.intent == Intent.ASK_AI ||
+            cmd.intent == Intent.TRANSLATE ||
+            cmd.intent == Intent.WRITE ||
+            cmd.intent == Intent.SUMMARIZE
+        if (isAiTask || (cmd.intent == Intent.UNKNOWN && gemini != null)) {
+            if (gemini == null) {
+                deliverResponse(LocalRuleBasedProvider().respond(input, context))
+            } else {
+                addMessage(ChatMessage(THINKING_TEXT, isUser = false))
+                viewModelScope.launch(Dispatchers.IO) {
+                    val response = gemini.respond(input, context)
+                    withContext(Dispatchers.Main) {
+                        replaceThinkingMessage(response.text)
+                        _speaking.postValue(response.text)
+                    }
+                }
+            }
+            return
+        }
+
+        var response = AiProviderRegistry.active().respond(input, context)
+        // v2.0.0: when Gemini is configured, say so on explicit "তুমি কে?".
+        if (cmd.intent == Intent.ABOUT_ASSISTANT && gemini != null) {
+            response = response.copy(
+                text = response.text + "\n\nইন্টারনেট AI (Gemini) চালু আছে — " +
+                    "সাধারণ প্রশ্ন, অনুবাদ, লেখা ও সারাংশের জন্য Gemini ব্যবহার করি।"
+            )
+        }
+        deliverResponse(response)
+    }
+
+    /** Add the assistant reply to the chat, speak it, run its action. */
+    private fun deliverResponse(response: AssistantResponse) {
         addMessage(ChatMessage(response.text, isUser = false))
         _speaking.postValue(response.text)
 
@@ -136,6 +206,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun replaceThinkingMessage(text: String) {
+        val current = _messages.value.orEmpty().toMutableList()
+        val lastIdx = current.lastIndex
+        if (lastIdx >= 0 && current[lastIdx].text == THINKING_TEXT && !current[lastIdx].isUser) {
+            current[lastIdx] = ChatMessage(text, isUser = false)
+            _messages.value = current
+        } else {
+            addMessage(ChatMessage(text, isUser = false))
+        }
+    }
+
     private fun addMessage(message: ChatMessage) {
         val current = _messages.value.orEmpty()
         _messages.postValue(current + message)
@@ -143,4 +224,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun greetingMessage(): String =
         "হ্যালো স্যার, আমি জার্ভিস। আমি আজকে কিভাবে আপনাকে সাহায্য করতে পারি?"
+
+    companion object {
+        const val THINKING_TEXT = "একটু ভাবছি স্যার…"
+    }
 }

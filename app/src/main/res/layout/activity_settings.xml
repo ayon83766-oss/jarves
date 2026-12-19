@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="সেটিংস"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="আপনার নাম"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/nameEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="অয়ন"
+            android:inputType="textPersonName"
+            android:minHeight="48dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="আপনার বাবার নাম"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/fatherEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="আরিফ খান"
+            android:inputType="textPersonName"
+            android:minHeight="48dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="ভাষা (Language)"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/languageGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/bnRadio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="বাংলা" />
+
+            <RadioButton
+                android:id="@+id/enRadio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:text="English" />
+        </RadioGroup>
+
+        <TextView
+            android:id="@+id/rateLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="কথা বলার গতি: ১.০×"
+            android:textStyle="bold" />
+
+        <SeekBar
+            android:id="@+id/rateSeek"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="150" />
+
+        <TextView
+            android:id="@+id/pitchLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="কণ্ঠের সুর: ১.০×"
+            android:textStyle="bold" />
+
+        <SeekBar
+            android:id="@+id/pitchSeek"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="150" />
+
+        <Switch
+            android:id="@+id/loudSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="জোরে বলো (সর্বোচ্চ ভলিউম)"
+            android:minHeight="48dp" />
+
+        <Switch
+            android:id="@+id/continuousSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="একটানা কথা বলা (কলের মতো — প্রতিবার মাইক চাপতে হবে না)"
+            android:minHeight="48dp" />
+
+        <Switch
+            android:id="@+id/wakeWordSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="'হেই জার্ভিস' বলে জাগানো"
+            android:minHeight="48dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="নোট: 'হেই জার্ভিস' শুধু অ্যাপ খোলা থাকলে আর একটানা কথা বলা চালু থাকলে কাজ করে। ফোন লক থাকলে বা অ্যাপ বন্ধ থাকলে 'হেই গুগল'-এর মতো জাগবে না — এটা অফলাইন অ্যাপের সীমা। চালু থাকলে ব্যাটারি একটু বেশি খরচ হয়।"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Gemini API কী (ইন্টারনেট AI-এর জন্য)"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/apiKeyEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="AIza... (শুধু এই ফোনে থাকবে)"
+            android:inputType="textPassword"
+            android:minHeight="48dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="কী বানাতে: ব্রাউজারে যান aistudio.google.com/apikey — Google অ্যাকাউন্ট দিয়ে সাইন ইন করে 'Create API key' চাপুন, তারপর কী-টি এখানে বসান। কী ছাড়া সাধারণ প্রশ্ন, অনুবাদ, লেখা ও সারাংশ কাজ করবে না; বাকি সব অফলাইন কাজ চলবে।"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/saveButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:minHeight="56dp"
+            android:text="সংরক্ষণ করুন" />
+    </LinearLayout>
+</ScrollView>

@@ -1,14 +1,22 @@
 # Jarves — জার্ভিস (ব্যক্তিগত অ্যান্ড্রয়েড AI সহকারী)
 
-**Jarves** is Ayon's personal Android AI assistant, Bengali-first, fully offline,
-with **no API key and no OpenAI API**. It listens to voice, answers questions,
+**Jarves** is Ayon's personal Android AI assistant, Bengali-first. It listens to voice, answers questions,
 remembers important information, and opens apps on the phone.
 
-**Version: 1.0.0 (versionCode 1) • applicationId: `com.ayon.jarves` •
+**Version: 2.0.0 (versionCode 4) • applicationId: `com.ayon.jarves` •
 minSdk 24 (Android 7.0+) • targetSdk 34 • compileSdk 34 • Play Store-ready.**
 
+> **v2.0.0 — কী নতুন:** 2026-12-04-এ অয়ন ইন্টারনেট + API ব্যবহারের অনুমতি দিয়েছেন
+> (আগের "no API" নিয়ম বদলে গেছে)। নতুন: **Gemini AI** (সাধারণ প্রশ্ন, অনুবাদ, লেখা, সারাংশ —
+> API কী সেটিংসে দিতে হয়, কোডে কোথাও কী লেখা নেই), **সেটিংস স্ক্রিন** (নাম, ভাষা, কণ্ঠের
+> গতি/সুর/জোর, Gemini কী, একটানা কথা বলা, 'হেই জার্ভিস'), **একটানা কথা বলা** (কলের মতো —
+> প্রতিবার মাইক চাপতে হয় না), **'হেই জার্ভিস' ওয়েক ওয়ার্ড** (শুধু অ্যাপ খোলা থাকলে কাজ
+> করে — 'হেই গুগল'-এর মতো লক স্ক্রিন থেকে জাগে না), আর **"খোলো" বাগের ফিক্স**
+> ("ইউটিউব খোলো" এখন ইউটিউব খোলে, মেমোরি হিসেবে জমা হয় না)। কী ছাড়া আগের সব
+> অফলাইন কাজ আগের মতোই চলে। ছবি/গান/ভিডিও বানানো নেই — ওগুলোর জন্য আলাদা API লাগে।
+
 **জার্ভিস** হলো অয়নের ব্যক্তিগত অ্যান্ড্রয়েড AI সহকারী — বাংলায় কথা বলে,
-সম্পূর্ণ অফলাইনে চলে, কোনো API কী লাগে না।
+আগে সম্পূর্ণ অফলাইনে চলত; v2.0.0 থেকে Gemini কী থাকলে ইন্টারনেট AI-ও ব্যবহার করে।
 
 ## কী করতে পারে (Features)
 
@@ -26,6 +34,11 @@ minSdk 24 (Android 7.0+) • targetSdk 34 • compileSdk 34 • Play Store-ready
 | ফ্ল্যাশলাইট চালু/বন্ধ (CameraManager torch) | `device/DeviceActions.kt` |
 | অ্যাপ খোলা: YouTube, Maps, Camera, Settings, Calculator, Chrome, Gmail, Phone, Messages, Gallery, Clock | `device/DeviceActions.kt` |
 | মডুলার AI স্তর (`AiProvider` ইন্টারফেস) | `ai/AiProvider.kt`, `ai/LocalRuleBasedProvider.kt` |
+| Gemini AI — সাধারণ প্রশ্ন, অনুবাদ, লেখা, সারাংশ (API কী সেটিংসে; কী না থাকলে বাংলায় জানিয়ে অফলাইনে ফিরে যায়) | `ai/GeminiProvider.kt` |
+| সেটিংস — নাম, বাবার নাম, ভাষা, TTS গতি/সুর/জোর, Gemini কী, একটানা কথা বলা, ওয়েক ওয়ার্ড | `ui/SettingsActivity.kt`, `settings/JarvesSettings.kt` |
+| একটানা কথা বলা (কলের মতো — উত্তরের পর নিজে আবার শোনে) | `voice/SpeechManager.kt`, `MainActivity.kt` |
+| 'হেই জার্ভিস' ওয়েক ওয়ার্ড (শুধু অ্যাপ খোলা + একটানা মোডে; লক স্ক্রিন থেকে জাগে না) | `voice/WakeWord.kt`, `voice/WakeWordService.kt` |
+| "খোলো" ফিক্স — `ইউটিউব খোলো`, `ক্যামেরা খোলো` ইত্যাদি এখন অ্যাপ খোলে | `ui/CommandParser.kt` (parseOpenApp মেমোরির আগে চলে) |
 
 ## উদাহরণ কমান্ড (Example commands)
 

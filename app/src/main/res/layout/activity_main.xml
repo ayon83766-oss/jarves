@@ -5,12 +5,28 @@
     android:orientation="vertical"
     android:padding="12dp">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="জার্ভিস — আপনার ব্যক্তিগত AI সহকারী"
-        android:textSize="20sp"
-        android:textStyle="bold" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="জার্ভিস — আপনার ব্যক্তিগত AI সহকারী"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/settingsButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:text="⚙️"
+            android:contentDescription="সেটিংস"
+            android:textSize="20sp" />
+    </LinearLayout>
 
     <ImageView
         android:layout_width="120dp"
@@ -49,6 +65,13 @@
             android:text="🎤"
             android:contentDescription="ভয়েসে বলুন"
             android:textSize="22sp" />
+
+        <Button
+            android:id="@+id/continuousButton"
+            android:layout_width="wrap_content"
+            android:layout_height="56dp"
+            android:text="📞 কথা বলুন"
+            android:contentDescription="একটানা কথা বলা শুরু করুন" />
 
         <Button
             android:id="@+id/sendButton"

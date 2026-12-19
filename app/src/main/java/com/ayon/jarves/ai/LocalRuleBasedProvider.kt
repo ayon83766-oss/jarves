@@ -164,6 +164,12 @@ class LocalRuleBasedProvider : AiProvider {
                 AssistantResponse("স্যার, আজ $d।")
             }
 
+            // v2.0.0 — AI tools need Gemini (API key + internet). This
+            // offline provider cannot answer them, so it explains in
+            // Bangla how to add the key in Settings instead of guessing.
+            Intent.ASK_AI, Intent.TRANSLATE, Intent.WRITE, Intent.SUMMARIZE ->
+                AssistantResponse(GeminiProvider.NO_GEMINI_KEY_MESSAGE)
+
             Intent.UNKNOWN -> AssistantResponse(unknownFallbackFor(input))
         }
     }
@@ -189,6 +195,10 @@ class LocalRuleBasedProvider : AiProvider {
             "• জিজ্ঞেস করুন — আমার নাম কি? আমার বাবা কে?\n" +
             "• নোট লেখো, নোট দেখাও, রিমাইন্ডার দাও\n" +
             "• ব্যাটারি কত? ফ্ল্যাশলাইট চালু করো\n" +
-            "• এখন কটা বাজে? আজকের তারিখ কি?"
+            "• এখন কটা বাজে? আজকের তারিখ কি?\n" +
+            "• AI (Gemini কী থাকলে) — যেকোনো প্রশ্ন করুন, অনুবাদ করো, " +
+            "মেসেজ লেখো, সারাংশ করো\n" +
+            "• সেটিংস — নাম, ভাষা, কণ্ঠের গতি/জোর, Gemini কী, " +
+            "একটানা কথা বলা ও 'হেই জার্ভিস'"
     }
 }

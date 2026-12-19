@@ -15,6 +15,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- v2.0.0 — wake-word foreground service (mic type needs the
+         FOREGROUND_SERVICE_MICROPHONE permission on API 34+). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <!-- Play Store policy: QUERY_ALL_PACKAGES is NOT used (it is restricted
          and Play Store rejects it for this kind of app). Package visibility
          is declared only for the specific apps Jarves opens, below. -->
@@ -56,6 +60,21 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- v2.0.0 — Settings screen -->
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- v2.0.0 — foreground-service stub for wake-word listening.
+             Honest limit: it only keeps the session alive while the app
+             is open; it cannot wake a locked/swiped-away app like
+             "Hey Google" (see WakeWordService.kt). -->
+        <service
+            android:name=".voice.WakeWordService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
 
         <receiver
             android:name=".reminders.ReminderReceiver"

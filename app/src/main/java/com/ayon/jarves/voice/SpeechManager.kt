@@ -26,6 +26,9 @@ class SpeechManager(context: Context) {
         fun onError(message: String)
         fun onListeningStarted()
         fun onListeningEnded()
+        /** v2.0.0: fired when a TTS reply finishes — continuous mode
+         *  uses it to start listening again without another mic tap. */
+        fun onSpeechFinished()
     }
 
     var listener: Listener? = null
@@ -37,18 +40,69 @@ class SpeechManager(context: Context) {
     private var tts: TextToSpeech? = null
     private var ttsReady = false
 
+    /** v2.0.0 — from Settings (see JarvesSettings). */
+    private var speechLanguage = "bn-BD"
+    private var ttsVolume = 1.0f
+    private var ttsRate = 1.0f
+    private var ttsPitch = 1.0f
+
+    /**
+     * Continuous voice mode (call-like): when true AND [continuousActive]
+     * is true, the app restarts listening automatically after every TTS
+     * reply, until the user taps Stop. Set from Settings / MainActivity.
+     */
+    var continuousMode: Boolean = false
+
+    /** True only while a continuous-talk session is actually running. */
+    var continuousActive: Boolean = false
+        private set
+
     init {
         tts = TextToSpeech(appContext) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                val bn = Locale("bn", "BD")
-                val result = tts?.setLanguage(bn)
-                if (result == TextToSpeech.LANG_MISSING_DATA ||
-                    result == TextToSpeech.LANG_NOT_SUPPORTED
-                ) {
-                    tts?.language = Locale.getDefault()
-                }
+                // Apply the stored settings now — applySettings() may have
+                // run before the engine finished initialising.
+                tts?.setSpeechRate(ttsRate)
+                tts?.setPitch(ttsPitch)
+                applyTtsLanguage()
+                tts?.setOnUtteranceProgressListener(
+                    object : android.speech.tts.UtteranceProgressListener() {
+                        override fun onStart(utteranceId: String?) = Unit
+                        override fun onDone(utteranceId: String?) {
+                            listener?.onSpeechFinished()
+                        }
+                        override fun onError(utteranceId: String?) {
+                            listener?.onSpeechFinished()
+                        }
+                    }
+                )
                 ttsReady = true
             }
+        }
+    }
+
+    /**
+     * Apply the user's voice settings (language, TTS speed/pitch/loud).
+     * Safe to call before TTS is ready — values are stored and applied
+     * when the engine initialises.
+     */
+    fun applySettings(language: String, rate: Float, pitch: Float, loud: Boolean) {
+        speechLanguage = if (language == "en") "en-US" else "bn-BD"
+        ttsVolume = if (loud) 1.0f else 0.6f
+        ttsRate = rate.coerceIn(0.5f, 2.0f)
+        ttsPitch = pitch.coerceIn(0.5f, 2.0f)
+        tts?.setSpeechRate(ttsRate)
+        tts?.setPitch(ttsPitch)
+        applyTtsLanguage()
+    }
+
+    private fun applyTtsLanguage() {
+        val locale = if (speechLanguage.startsWith("en")) Locale.US else Locale("bn", "BD")
+        val result = tts?.setLanguage(locale)
+        if (result == TextToSpeech.LANG_MISSING_DATA ||
+            result == TextToSpeech.LANG_NOT_SUPPORTED
+        ) {
+            tts?.language = Locale.getDefault()
         }
     }
 
@@ -104,11 +158,26 @@ class SpeechManager(context: Context) {
         }
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "bn-BD")
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, speechLanguage)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
         }
         recognizer?.startListening(intent)
+    }
+
+    /** v2.0.0 — start a continuous-talk session (call-like): listen,
+     *  answer, then listen again automatically until [stopContinuous]. */
+    fun startContinuous() {
+        if (!continuousMode) return
+        continuousActive = true
+        startListening()
+    }
+
+    /** v2.0.0 — stop a continuous-talk session. */
+    fun stopContinuous() {
+        continuousActive = false
+        cancelListening()
+        stopSpeaking()
     }
 
     fun stopListening() {
@@ -124,7 +193,10 @@ class SpeechManager(context: Context) {
     /** Speak a reply with Android TTS. */
     fun speak(text: String) {
         if (!ttsReady) return
-        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "jarves-${System.currentTimeMillis()}")
+        val params = Bundle().apply {
+            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, ttsVolume)
+        }
+        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, params, "jarves-${System.currentTimeMillis()}")
     }
 
     fun stopSpeaking() {
@@ -132,6 +204,7 @@ class SpeechManager(context: Context) {
     }
 
     fun destroy() {
+        continuousActive = false
         try { recognizer?.destroy() } catch (e: Exception) { /* ignore */ }
         tts?.stop()
         tts?.shutdown()
